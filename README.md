@@ -44,7 +44,7 @@ const ashmit: Engineer = {
 
   stack: {
     frontend:  ["Next.js 15", "React", "TypeScript", "Tailwind CSS"],
-    backend:   ["Node.js", "Supabase", "PostgreSQL", "REST APIs"],
+    backend:   ["Node.js", "Rust", "PostgreSQL", "REST APIs"],
     toolchain: ["Git", "Docker", "Vercel", "AWS", "Figma"],
   },
 };
