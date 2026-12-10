@@ -17,7 +17,7 @@
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
 
-[![Typing SVG](https://readme-typing-svg.demolab.com?font=Courier+Prime&weight=700&size=16&duration=2800&pause=900&color=FFFFFF&center=true&vCenter=true&multiline=false&width=620&lines=Shipping+production+apps+since+Year+1;Next.js+%7C+TypeScript+%7C+Supabase+%7C+PostgreSQL;Minimalist+mindset.+High-impact+output.;Build+things+that+matter.+Ship+things+that+scale.)](https://git.io/typing-svg)
+[![Typing SVG](https://readme-typing-svg.demolab.com?font=Courier+Prime&weight=700&size=16&duration=2800&pause=900&color=FFFFFF&center=true&vCenter=true&multiline=false&width=620&lines=Shipping+production+apps+since+Year+1;Next.js+%7C+TypeScript+%7C+Rust+%7C+PostgreSQL;Minimalist+mindset.+High-impact+output.;Build+things+that+matter.+Ship+things+that+scale.)](https://git.io/typing-svg)
 
 </div>
 
@@ -100,7 +100,7 @@ const ashmit: Engineer = {
 ![Next.js](https://img.shields.io/badge/Next.js-0d1117?style=for-the-badge&logo=next.js&logoColor=ffffff)
 ![React](https://img.shields.io/badge/React-0d1117?style=for-the-badge&logo=react&logoColor=61dafb)
 ![Tailwind](https://img.shields.io/badge/Tailwind-0d1117?style=for-the-badge&logo=tailwindcss&logoColor=38bdf8)
-![Supabase](https://img.shields.io/badge/Supabase-0d1117?style=for-the-badge&logo=supabase&logoColor=3ecf8e)
+![Rust](https://img.shields.io/badge/Rust-0d1117?style=for-the-badge&logo=Rust&logoColor=3ecf8e)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-0d1117?style=for-the-badge&logo=postgresql&logoColor=336791)
 ![Node.js](https://img.shields.io/badge/Node.js-0d1117?style=for-the-badge&logo=node.js&logoColor=339933)
 
@@ -123,7 +123,7 @@ const ashmit: Engineer = {
 
 **[ 01 ]&nbsp;&nbsp;CAMPUSCONNECT** &nbsp;—&nbsp; *The Operating System for Student Life*
 
-> `Next.js 15` &nbsp;&nbsp;`Supabase` &nbsp;&nbsp;`TypeScript` &nbsp;&nbsp;`PostgreSQL` &nbsp;&nbsp;`Gemini RAG`
+> `Next.js 15` &nbsp;&nbsp;`Rust` &nbsp;&nbsp;`TypeScript` &nbsp;&nbsp;`PostgreSQL` &nbsp;&nbsp;`Gemini RAG`
 >
 > **2nd Place &nbsp;·&nbsp; Annual Hostel Hackathon &nbsp;·&nbsp; 150+ participants**
 
@@ -144,7 +144,7 @@ A full-stack, real-time campus platform that replaced fragmented WhatsApp groups
 | Classified Marketplace | Campus-scoped buy/sell board |
 | Realtime Notice Board | Instant college-wide announcements |
 | Admin Panel | RBAC-powered content moderation |
-| Campus Genie | RAG chatbot via Supabase Vectors + Gemini |
+| Campus Genie | RAG chatbot via Rust Vectors + Gemini |
 | Events Hub | College and community event management |
 
 </details>
