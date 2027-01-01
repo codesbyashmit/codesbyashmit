@@ -200,6 +200,50 @@ def fetch_github_data() -> dict:
         total_year = max(total_year, 120)
         best_streak = max(best_streak, 12)
 
+    # Last 7 days additions / deletions across recently pushed non-fork repos
+    ist = timezone(timedelta(hours=5, minutes=30))
+    now_ist = datetime.now(ist)
+    day_keys = [(now_ist - timedelta(days=6 - i)).strftime("%Y-%m-%d") for i in range(7)]
+    day_labels = [(now_ist - timedelta(days=6 - i)).strftime("%a").upper() for i in range(7)]
+    daily_stats = {dk: {"add": 0, "del": 0} for dk in day_keys}
+
+    since_utc = (datetime.now(timezone.utc) - timedelta(days=7)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    commits_checked = 0
+    repos_by_push = sorted(
+        [r for r in repos if isinstance(r, dict) and not r.get("fork")],
+        key=lambda r: r.get("pushed_at", ""),
+        reverse=True,
+    )
+    for r in repos_by_push:
+        if r.get("pushed_at", "") < day_keys[0]:
+            break
+        rname = r["name"]
+        cs = fetch_json(f"https://api.github.com/repos/{USERNAME}/{rname}/commits?since={since_utc}&per_page=20")
+        if not isinstance(cs, list):
+            continue
+        for c in cs:
+            if not isinstance(c, dict) or not c.get("url"):
+                continue
+            det = fetch_json(c["url"])
+            if not isinstance(det, dict):
+                continue
+            st = det.get("stats", {})
+            c_date = (det.get("commit", {}).get("author", {}).get("date") or "")[:10]
+            if c_date in daily_stats:
+                daily_stats[c_date]["add"] += int(st.get("additions", 0))
+                daily_stats[c_date]["del"] += int(st.get("deletions", 0))
+            else:
+                daily_stats[day_keys[-1]]["add"] += int(st.get("additions", 0))
+                daily_stats[day_keys[-1]]["del"] += int(st.get("deletions", 0))
+            commits_checked += 1
+            if commits_checked >= 25:
+                break
+        if commits_checked >= 25:
+            break
+
+    total_add_7d = sum(v["add"] for v in daily_stats.values())
+    total_del_7d = sum(v["del"] for v in daily_stats.values())
+
     return {
         "followers": user.get("followers", 3),
         "public_repos": user.get("public_repos", 22),
@@ -213,6 +257,9 @@ def fetch_github_data() -> dict:
         "recent_commits": commits[:10],
         "days": days_sorted,
         "repos_map": {r["name"]: r for r in repos if isinstance(r, dict)},
+        "daily_lines": [(day_labels[i], daily_stats[day_keys[i]]["add"], daily_stats[day_keys[i]]["del"]) for i in range(7)],
+        "total_add_7d": total_add_7d,
+        "total_del_7d": total_del_7d,
     }
 
 
@@ -510,9 +557,9 @@ def generate_about_svg(data: dict) -> str:
 
 def generate_stats_svg(data: dict) -> str:
     items = [
-        (format_compact(data["commits_year"]), "COMMITS"),
-        (format_compact(data["prs"]), "PULL REQS"),
-        (format_compact(data["stars"]), "STARS"),
+        (str(data["commits_year"]), "COMMITS"),
+        (str(data["prs"]), "PULL REQS"),
+        (str(data["stars"]), "STARS"),
         (f"{data['best_streak']}D", "BEST STREAK"),
     ]
     cols = []
@@ -683,6 +730,43 @@ def generate_highlights_svg() -> str:
 </svg>'''
 
 
+def generate_lines_svg(data: dict) -> str:
+    hdr_svg, _ = render_pixel_text("> CODE VELOCITY", 32, 26, scale=2.2, fill="#3fb950", spacing=1)
+    total_add = data["total_add_7d"]
+    total_del = data["total_del_7d"]
+
+    add_svg, _ = render_pixel_text(f"+{total_add}", 32, 74, scale=2.8, fill="#3fb950", spacing=1)
+    del_svg, _ = render_pixel_text(f"-{total_del}", 32, 134, scale=2.8, fill="#f85149", spacing=1)
+
+    max_val = max([1] + [max(a, d) for _, a, d in data["daily_lines"]])
+    bars = []
+    base_y = 166
+    max_h = 84
+    for i, (lbl, a, d) in enumerate(data["daily_lines"]):
+        bx = 376 + i * 62
+        ah = max(3 if a > 0 else 2, int(round((a / max_val) * max_h)))
+        dh = max(3 if d > 0 else 2, int(round((d / max_val) * max_h)))
+        a_col = "#3fb950" if a > 0 else "#161b22"
+        d_col = "#f85149" if d > 0 else "#161b22"
+        bars.append(f'<rect x="{bx}" y="{base_y - ah}" width="16" height="{ah}" rx="3" fill="{a_col}"/>')
+        bars.append(f'<rect x="{bx + 20}" y="{base_y - dh}" width="16" height="{dh}" rx="3" fill="{d_col}"/>')
+        bars.append(
+            f'<text x="{bx + 18}" y="186" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" fill="#8b949e">{lbl}</text>'
+        )
+
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 212" width="100%">
+  <rect x="1" y="1" width="838" height="210" rx="12" fill="#0d1117" stroke="#21262d" stroke-width="1.5"/>
+  {hdr_svg}
+  <text x="808" y="40" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11" letter-spacing="0.8" fill="#8b949e">LAST 7 DAYS</text>
+  {add_svg}
+  <text x="32" y="112" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" letter-spacing="1" fill="#8b949e">LINES WRITTEN</text>
+  {del_svg}
+  <text x="32" y="172" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" letter-spacing="1" fill="#8b949e">LINES DELETED</text>
+  <line x1="364" y1="166" x2="808" y2="166" stroke="#21262d" stroke-width="1"/>
+  {"".join(bars)}
+</svg>'''
+
+
 def main() -> None:
     os.makedirs(ASSETS_DIR, exist_ok=True)
     data = fetch_github_data()
@@ -731,6 +815,7 @@ def main() -> None:
         "projects-header.svg": generate_projects_header_svg(),
         "stack.svg": generate_stack_svg(),
         "highlights.svg": generate_highlights_svg(),
+        "lines.svg": generate_lines_svg(data),
         "activity.svg": generate_activity_svg(data),
     }
     for idx, (title, d1, d2, metric, lang, seed) in enumerate(projects, start=1):

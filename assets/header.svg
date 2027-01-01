@@ -99,8 +99,8 @@
 
     <!-- Wall Clock -->
     <circle cx="695" cy="68" r="26" fill="#f3efe0" stroke="#0b0f19" stroke-width="4"/>
-    <line x1="695" y1="68" x2="687.4" y2="60.0" stroke="#0b0f19" stroke-width="3" stroke-linecap="square"/>
-    <line x1="695" y1="68" x2="690.1" y2="83.2" stroke="#0b0f19" stroke-width="2" stroke-linecap="square"/>
+    <line x1="695" y1="68" x2="687.6" y2="59.8" stroke="#0b0f19" stroke-width="3" stroke-linecap="square"/>
+    <line x1="695" y1="68" x2="685.6" y2="80.9" stroke="#0b0f19" stroke-width="2" stroke-linecap="square"/>
     <circle cx="695" cy="68" r="2.5" fill="#0b0f19"/>
 
     <!-- Desk Lamp -->

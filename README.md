@@ -40,6 +40,10 @@
 
 <br><br>
 
+<img src="./assets/lines.svg" width="100%" alt="Lines Written and Deleted (Last 7 Days)" />
+
+<br><br>
+
 <img src="./assets/activity.svg" width="100%" alt="Activity" />
 
 </div>
