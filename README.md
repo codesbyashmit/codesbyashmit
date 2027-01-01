@@ -6,7 +6,7 @@
 
 <sub>The window shows the weather in India right now. The monitor scrolls my latest commits; the shelf holds a book for each language I write.</sub>
 
-[GitHub](https://github.com/codesbyashmit) · [Email](mailto:the.ashmit@outlook.com) · [Instagram](https://instagram.com/lowkeyyashmit)
+[GitHub](https://github.com/codesbyashmit) · [LinkedIn](https://linkedin.com/in/ashmit-kumar-a24769381) · [Email](mailto:work.ashmitkumar@gmail.com) · [Instagram](https://instagram.com/lowkeyyashmit)
 
 <br>
 
@@ -32,10 +32,18 @@
 
 <br>
 
+<img src="./assets/stack.svg" width="100%" alt="Tech Stack" />
+
+<br><br>
+
+<img src="./assets/highlights.svg" width="100%" alt="Highlights" />
+
+<br><br>
+
 <img src="./assets/activity.svg" width="100%" alt="Activity" />
 
 </div>
 
 <br>
 
-<sub><a href="https://github.com/codesbyashmit">codesbyashmit</a></sub>
+<sub><a href="https://github.com/codesbyashmit">codesbyashmit</a> · Build things that matter. Ship things that scale.</sub>

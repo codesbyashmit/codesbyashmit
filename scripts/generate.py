@@ -4,6 +4,7 @@ Pixel Studio GitHub Profile Generator
 Generates animated and live-updated Pixel Studio SVGs for codesbyashmit/codesbyashmit.
 """
 
+import base64
 import io
 import json
 import math
@@ -464,42 +465,37 @@ def generate_header_svg(data: dict, weather: dict) -> str:
 </svg>'''
 
 
-def generate_pixel_avatar(avatar_url: str, x: int, y: int, size: int = 136, grid: int = 17) -> str:
-    """Download avatar and convert to SVG pixel-art <rect> blocks."""
-    cell = size / grid
-    rects = []
-    if HAS_PIL:
-        try:
-            req = urllib.request.Request(avatar_url, headers={"User-Agent": "Mozilla/5.0"})
-            with urllib.request.urlopen(req, timeout=10) as resp:
-                img = Image.open(io.BytesIO(resp.read())).convert("RGB")
-                img = img.resize((grid, grid), Image.Resampling.BILINEAR)
-                for row in range(grid):
-                    for col in range(grid):
-                        r, g, b = img.getpixel((col, row))
-                        rects.append(
-                            f'<rect x="{x + col * cell:.2f}" y="{y + row * cell:.2f}" '
-                            f'width="{cell + 0.3:.2f}" height="{cell + 0.3:.2f}" fill="#{r:02x}{g:02x}{b:02x}"/>'
-                        )
-        except Exception:
-            rects = []
+def generate_normal_avatar(avatar_url: str, x: int, y: int, size: int = 136) -> str:
+    """Download avatar and embed as a crisp base64 image inside SVG."""
+    b64_data = ""
+    mime = "image/jpeg"
+    try:
+        req = urllib.request.Request(avatar_url, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=12) as resp:
+            raw = resp.read()
+            if HAS_PIL:
+                img = Image.open(io.BytesIO(raw)).convert("RGB")
+                img = img.resize((272, 272), Image.Resampling.LANCZOS)
+                buf = io.BytesIO()
+                img.save(buf, format="JPEG", quality=92)
+                raw = buf.getvalue()
+            b64_data = base64.b64encode(raw).decode("ascii")
+    except Exception:
+        b64_data = ""
 
-    if not rects:
-        # Fallback geometric pixel portrait
-        for row in range(grid):
-            for col in range(grid):
-                col_hex = "#1e293b" if (row + col) % 2 == 0 else "#334155"
-                rects.append(f'<rect x="{x + col * cell:.2f}" y="{y + row * cell:.2f}" width="{cell:.2f}" height="{cell:.2f}" fill="{col_hex}"/>')
+    if not b64_data:
+        return f'<rect x="{x}" y="{y}" width="{size}" height="{size}" rx="8" fill="#1e293b" stroke="#f0f6fc" stroke-width="3"/>'
 
     return (
-        f'<g>{"".join(rects)}</g>'
-        f'<rect x="{x - 2}" y="{y - 2}" width="{size + 4}" height="{size + 4}" fill="none" stroke="#f0f6fc" stroke-width="3"/>'
+        f'<defs><clipPath id="avatarClip"><rect x="{x}" y="{y}" width="{size}" height="{size}" rx="8"/></clipPath></defs>'
+        f'<image href="data:{mime};base64,{b64_data}" x="{x}" y="{y}" width="{size}" height="{size}" clip-path="url(#avatarClip)" preserveAspectRatio="xMidYMid slice"/>'
+        f'<rect x="{x}" y="{y}" width="{size}" height="{size}" rx="8" fill="none" stroke="#f0f6fc" stroke-width="2.5"/>'
     )
 
 
 def generate_about_svg(data: dict) -> str:
     hdr_svg, _ = render_pixel_text("> ABOUT", 32, 30, scale=2.2, fill="#3fb950", spacing=1)
-    avatar_svg = generate_pixel_avatar(data["avatar_url"], x=668, y=34, size=136, grid=17)
+    avatar_svg = generate_normal_avatar(data["avatar_url"], x=668, y=34, size=136)
     meta = f"{LOCATION} · {UNIVERSITY} · @{USERNAME} · {data['followers']} followers · {data['public_repos']} repositories"
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 206" width="100%">
   <rect x="1" y="1" width="838" height="204" rx="12" fill="#0d1117" stroke="#21262d" stroke-width="1.5"/>
@@ -589,12 +585,13 @@ def generate_project_card_svg(title: str, desc1: str, desc2: str, metric: str, l
 
 
 def generate_activity_svg(data: dict) -> str:
-    hdr_svg, _ = render_pixel_text("> ACTIVITY", 32, 30, scale=2.2, fill="#3fb950", spacing=1)
+    hdr_svg, _ = render_pixel_text("> ACTIVITY", 32, 28, scale=2.2, fill="#3fb950", spacing=1)
 
-    # Last 26 weeks = 182 days
-    recent_days = data["days"][-182:]
-    if len(recent_days) < 182:
-        recent_days = [("2026-01-01", "0")] * (182 - len(recent_days)) + recent_days
+    # Full 53-week (371 days) heatmap
+    total_cells = 53 * 7
+    recent_days = data["days"][-total_cells:]
+    if len(recent_days) < total_cells:
+        recent_days = [("2026-01-01", "0")] * (total_cells - len(recent_days)) + recent_days
 
     level_colors = {
         "0": "#161b22",
@@ -607,30 +604,82 @@ def generate_activity_svg(data: dict) -> str:
     for idx, (_, lvl) in enumerate(recent_days):
         col = idx // 7
         row = idx % 7
-        cx = 32 + col * 18
-        cy = 68 + row * 18
+        cx = 32 + col * 14.65
+        cy = 68 + row * 15
         fill = level_colors.get(str(lvl), "#161b22")
-        cells.append(f'<rect x="{cx}" y="{cy}" width="14" height="14" rx="3" fill="{fill}"/>')
+        cells.append(f'<rect x="{cx:.1f}" y="{cy}" width="11.5" height="11.5" rx="2.5" fill="{fill}"/>')
 
-    stats_right = [
-        ("CURRENT STREAK", f"{data['current_streak']} days", 74),
-        ("BEST STREAK", f"{data['best_streak']} days", 126),
-        ("THIS YEAR", f"{data['commits_year']:,}", 178),
-    ]
-    right_svg = []
-    for lbl, val, ry in stats_right:
-        right_svg.append(
-            f'<text x="556" y="{ry}" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" letter-spacing="1" fill="#8b949e">{lbl}</text>'
-        )
-        right_svg.append(
-            f'<text x="556" y="{ry + 24}" font-family="-apple-system, BlinkMacSystemFont, \'Segoe UI\', Helvetica, Arial, sans-serif" font-size="20" font-weight="700" fill="#f0f6fc">{val}</text>'
-        )
+    summary_txt = f"CURRENT: {data['current_streak']}d  ·  BEST: {data['best_streak']}d  ·  THIS YEAR: {data['commits_year']:,}"
+    legend_rects = []
+    for li, col_hex in enumerate(["#161b22", "#0e4429", "#006d32", "#26a641", "#39d353"]):
+        legend_rects.append(f'<rect x="{704 + li * 15}" y="186" width="11" height="11" rx="2" fill="{col_hex}"/>')
 
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 226" width="100%">
-  <rect x="1" y="1" width="838" height="224" rx="12" fill="#0d1117" stroke="#21262d" stroke-width="1.5"/>
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 216" width="100%">
+  <rect x="1" y="1" width="838" height="214" rx="12" fill="#0d1117" stroke="#21262d" stroke-width="1.5"/>
   {hdr_svg}
+  <text x="808" y="42" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11.5" fill="#8b949e">{escape(summary_txt)}</text>
   {"".join(cells)}
-  {"".join(right_svg)}
+  <text x="696" y="195" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10" fill="#8b949e">Less</text>
+  {"".join(legend_rects)}
+  <text x="783" y="195" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10" fill="#8b949e">More</text>
+</svg>'''
+
+
+def generate_stack_svg() -> str:
+    hdr_svg, _ = render_pixel_text("> TECH STACK", 32, 26, scale=2.2, fill="#3fb950", spacing=1)
+    rows = [
+        ("LANGUAGES", [("TypeScript", "#3178c6"), ("Rust", "#dea584"), ("Python", "#3776ab"), ("JavaScript", "#f7df1e"), ("C", "#5c9ce6")]),
+        ("FRAMEWORKS", [("Next.js 15", "#f0f6fc"), ("React", "#61dafb"), ("Tailwind", "#38bdf8"), ("Node.js", "#3fb950"), ("PostgreSQL", "#589be0")]),
+        ("TOOLCHAIN", [("Docker", "#0db7ed"), ("AWS", "#ff9900"), ("Git", "#f05032"), ("Vercel", "#f0f6fc"), ("Figma", "#f24e1e")]),
+    ]
+    elements = []
+    ry = 76
+    for label, items in rows:
+        elements.append(
+            f'<text x="32" y="{ry + 16}" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10.5" letter-spacing="1" fill="#8b949e">{label}</text>'
+        )
+        px = 148
+        for name, dot_col in items:
+            pw = len(name) * 7.5 + 32
+            elements.append(f'<rect x="{px}" y="{ry}" width="{pw:.0f}" height="24" rx="6" fill="#161b22" stroke="#30363d" stroke-width="1"/>')
+            elements.append(f'<circle cx="{px + 13}" cy="{ry + 12}" r="3.5" fill="{dot_col}"/>')
+            elements.append(
+                f'<text x="{px + 23}" y="{ry + 16}" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11.5" fill="#e6edf3">{escape(name)}</text>'
+            )
+            px += pw + 10
+        ry += 38
+
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 202" width="100%">
+  <rect x="1" y="1" width="838" height="200" rx="12" fill="#0d1117" stroke="#21262d" stroke-width="1.5"/>
+  {hdr_svg}
+  {"".join(elements)}
+</svg>'''
+
+
+def generate_highlights_svg() -> str:
+    hdr_svg, _ = render_pixel_text("> HIGHLIGHTS", 32, 26, scale=2.2, fill="#3fb950", spacing=1)
+    cards = [
+        ("2ND PLACE · HOSTEL HACKATHON", "CampusConnect — Next.js 15, Rust Vectors & Gemini RAG (150+ participants)"),
+        ("3RD PLACE · WEB DEV COMPETITION", "Novuria — Luxury ethnic wear e-commerce & automated invoicing (180+ participants)"),
+        ("LEAD DEV · DHAROHAR FEST", "Quantum University's annual fest platform handling 2,000+ concurrent users"),
+        ("CURRENTLY EXPLORING", "Systems programming in Rust, JavaScript engines (sylva-js-engine) & Machine Learning"),
+    ]
+    items = []
+    cy = 72
+    for title, desc in cards:
+        items.append(f'<rect x="32" y="{cy}" width="4" height="30" rx="2" fill="#3fb950"/>')
+        items.append(
+            f'<text x="46" y="{cy + 11}" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11" font-weight="700" letter-spacing="0.8" fill="#f0f6fc">{escape(title)}</text>'
+        )
+        items.append(
+            f'<text x="46" y="{cy + 27}" font-family="-apple-system, BlinkMacSystemFont, \'Segoe UI\', Helvetica, Arial, sans-serif" font-size="12.5" fill="#8b949e">{escape(desc)}</text>'
+        )
+        cy += 44
+
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 258" width="100%">
+  <rect x="1" y="1" width="838" height="256" rx="12" fill="#0d1117" stroke="#21262d" stroke-width="1.5"/>
+  {hdr_svg}
+  {"".join(items)}
 </svg>'''
 
 
@@ -680,6 +729,8 @@ def main() -> None:
         "about.svg": generate_about_svg(data),
         "stats.svg": generate_stats_svg(data),
         "projects-header.svg": generate_projects_header_svg(),
+        "stack.svg": generate_stack_svg(),
+        "highlights.svg": generate_highlights_svg(),
         "activity.svg": generate_activity_svg(data),
     }
     for idx, (title, d1, d2, metric, lang, seed) in enumerate(projects, start=1):
