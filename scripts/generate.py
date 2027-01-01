@@ -147,13 +147,19 @@ def fetch_github_data() -> dict:
                 msg = (c.get("message") or "").splitlines()[0].strip()
                 if msg:
                     commits.append(f"{repo_short}: {msg}")
-    # Fallback / supplement from recent repo updates if public events are sparse
-    if len(commits) < 6:
+    # Fallback / supplement from actual repo commits if public events are sparse
+    if len(commits) < 10:
         for r in repos:
             if isinstance(r, dict) and not r.get("fork"):
-                line = f"{r['name']}: update {(r.get('language') or 'code').lower()} module"
-                if line not in commits:
-                    commits.append(line)
+                rname = r["name"]
+                rc = fetch_json(f"https://api.github.com/repos/{USERNAME}/{rname}/commits?per_page=2")
+                if isinstance(rc, list):
+                    for item in rc:
+                        msg = (item.get("commit", {}).get("message") or "").splitlines()[0].strip()
+                        if msg:
+                            line = f"{rname}: {msg}"
+                            if line not in commits:
+                                commits.append(line)
             if len(commits) >= 10:
                 break
 
@@ -325,6 +331,15 @@ def generate_header_svg(data: dict, weather: dict) -> str:
     my = 68 - 16 * math.cos(math.radians(min_angle))
 
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 420" width="100%">
+  <style>
+    @keyframes scrollCommits {{
+      0% {{ transform: translateY(0px); }}
+      100% {{ transform: translateY(-{loop_h}px); }}
+    }}
+    .commit-scroll {{
+      animation: scrollCommits {scroll_dur:.1f}s linear infinite;
+    }}
+  </style>
   <defs>
     <clipPath id="roomClip">
       <rect x="0" y="0" width="840" height="420" rx="16"/>
@@ -392,9 +407,8 @@ def generate_header_svg(data: dict, weather: dict) -> str:
     <rect x="306" y="110" width="252" height="150" fill="#0f172a"/>
     <text x="314" y="124" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#e2e8f0" font-weight="600">$ git log --oneline</text>
     <g clip-path="url(#screenClip)">
-      <g>
+      <g class="commit-scroll">
         {"".join(commit_lines)}
-        <animateTransform attributeName="transform" type="translate" from="0 0" to="0 -{loop_h}" dur="{scroll_dur:.1f}s" repeatCount="indefinite"/>
       </g>
     </g>
     <rect x="420" y="268" width="24" height="12" fill="#334155"/>
