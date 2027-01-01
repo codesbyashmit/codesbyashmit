@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="./assets/header.svg" width="100%" alt="Pixel Studio Room" />
+<img src="./assets/header.svg" width="100%" alt="Developer Room" />
 
 </div>
 
@@ -38,4 +38,4 @@
 
 <br>
 
-<sub>Pixel Studio · <a href="https://github.com/codesbyashmit">codesbyashmit</a></sub>
+<sub><a href="https://github.com/codesbyashmit">codesbyashmit</a></sub>

@@ -154,7 +154,7 @@ def fetch_github_data() -> dict:
                 line = f"{r['name']}: update {(r.get('language') or 'code').lower()} module"
                 if line not in commits:
                     commits.append(line)
-            if len(commits) >= 7:
+            if len(commits) >= 10:
                 break
 
     # Contribution calendar (last 365 days)
@@ -203,7 +203,7 @@ def fetch_github_data() -> dict:
         "best_streak": best_streak,
         "current_streak": current_streak,
         "top_langs": top_langs,
-        "recent_commits": commits[:7],
+        "recent_commits": commits[:10],
         "days": days_sorted,
         "repos_map": {r["name"]: r for r in repos if isinstance(r, dict)},
     }
@@ -293,16 +293,22 @@ def generate_header_svg(data: dict, weather: dict) -> str:
         books_svg.append(f'<rect x="{bx}" y="{by+4}" width="{bw}" height="4" fill="{c2}"/>')
         bx += bw + 4
 
-    # Monitor commit lines
+    # Monitor commit lines (fetch up to 10 for smooth continuous scroll)
+    commits_list = data["recent_commits"][:10]
+    if not commits_list:
+        commits_list = ["codesbyashmit: update profile"]
+    line_h = 17
+    loop_h = len(commits_list) * line_h
     commit_lines = []
-    cy = 158
-    for line in data["recent_commits"][:7]:
-        short = escape(line[:38] + ("…" if len(line) > 38 else ""))
-        commit_lines.append(
-            f'<text x="334" y="{cy}" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" '
-            f'font-size="9.5" fill="#4ade80">{short}</text>'
-        )
-        cy += 15
+    for copy_idx in range(2):
+        for i, line in enumerate(commits_list):
+            cy = 142 + (copy_idx * len(commits_list) + i) * line_h
+            short = escape(line[:43] + ("…" if len(line) > 43 else ""))
+            commit_lines.append(
+                f'<text x="314" y="{cy}" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" '
+                f'font-size="9.5" fill="#4ade80">{short}</text>'
+            )
+    scroll_dur = max(14, len(commits_list) * 2.4)
 
     # Weather elements inside window
     if is_day and not is_rain:
@@ -325,6 +331,9 @@ def generate_header_svg(data: dict, weather: dict) -> str:
     </clipPath>
     <clipPath id="winClip">
       <rect x="74" y="82" width="136" height="126"/>
+    </clipPath>
+    <clipPath id="screenClip">
+      <rect x="306" y="128" width="252" height="130"/>
     </clipPath>
   </defs>
   <g clip-path="url(#roomClip)">
@@ -373,35 +382,37 @@ def generate_header_svg(data: dict, weather: dict) -> str:
     <circle cx="695" cy="68" r="2.5" fill="#0b0f19"/>
 
     <!-- Desk Lamp -->
-    <polygon points="274,174 308,174 322,226 260,226" fill="#374151"/>
-    <rect x="274" y="170" width="34" height="10" fill="#facc15"/>
-    <rect x="287" y="226" width="8" height="42" fill="#1f2937"/>
-    <rect x="273" y="264" width="36" height="4" fill="#1f2937"/>
+    <polygon points="250,174 282,174 294,226 238,226" fill="#374151"/>
+    <rect x="250" y="170" width="32" height="10" fill="#facc15"/>
+    <rect x="262" y="226" width="8" height="42" fill="#1f2937"/>
+    <rect x="248" y="264" width="36" height="4" fill="#1f2937"/>
 
     <!-- Monitor -->
-    <rect x="322" y="124" width="224" height="144" fill="#334155"/>
-    <rect x="328" y="130" width="212" height="132" fill="#0f172a"/>
-    <text x="334" y="143" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#e2e8f0" font-weight="600">$ git log --oneline</text>
-    {"".join(commit_lines)}
-    <rect x="334" y="253" width="6" height="2" fill="#4ade80">
-      <animate attributeName="opacity" values="1;0;1" dur="1.1s" repeatCount="indefinite"/>
-    </rect>
-    <rect x="422" y="268" width="24" height="12" fill="#334155"/>
+    <rect x="298" y="102" width="268" height="166" fill="#334155"/>
+    <rect x="306" y="110" width="252" height="150" fill="#0f172a"/>
+    <text x="314" y="124" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="#e2e8f0" font-weight="600">$ git log --oneline</text>
+    <g clip-path="url(#screenClip)">
+      <g>
+        {"".join(commit_lines)}
+        <animateTransform attributeName="transform" type="translate" from="0 0" to="0 -{loop_h}" dur="{scroll_dur:.1f}s" repeatCount="indefinite"/>
+      </g>
+    </g>
+    <rect x="420" y="268" width="24" height="12" fill="#334155"/>
 
     <!-- Desk -->
-    <rect x="235" y="268" width="370" height="14" fill="#6e4726"/>
-    <rect x="252" y="282" width="14" height="58" fill="#54351b"/>
-    <rect x="574" y="282" width="14" height="58" fill="#54351b"/>
+    <rect x="230" y="268" width="380" height="14" fill="#6e4726"/>
+    <rect x="248" y="282" width="14" height="58" fill="#54351b"/>
+    <rect x="578" y="282" width="14" height="58" fill="#54351b"/>
 
     <!-- Coffee Mug & Steam -->
-    <rect x="536" y="244" width="20" height="24" fill="#f1f5f9"/>
-    <rect x="556" y="250" width="6" height="12" fill="#f1f5f9"/>
-    <rect x="556" y="253" width="3" height="6" fill="#0f172a" opacity="0.2"/>
-    <rect x="541" y="236" width="3" height="5" fill="#cbd5e1">
+    <rect x="572" y="244" width="20" height="24" fill="#f1f5f9"/>
+    <rect x="592" y="250" width="6" height="12" fill="#f1f5f9"/>
+    <rect x="592" y="253" width="3" height="6" fill="#0f172a" opacity="0.2"/>
+    <rect x="577" y="236" width="3" height="5" fill="#cbd5e1">
       <animate attributeName="y" values="238;228;238" dur="2.8s" repeatCount="indefinite"/>
       <animate attributeName="opacity" values="0.7;0.1;0.7" dur="2.8s" repeatCount="indefinite"/>
     </rect>
-    <rect x="548" y="234" width="3" height="5" fill="#cbd5e1">
+    <rect x="584" y="234" width="3" height="5" fill="#cbd5e1">
       <animate attributeName="y" values="236;224;236" dur="3.4s" repeatCount="indefinite"/>
       <animate attributeName="opacity" values="0.6;0.1;0.6" dur="3.4s" repeatCount="indefinite"/>
     </rect>
@@ -435,8 +446,6 @@ def generate_header_svg(data: dict, weather: dict) -> str:
       <animate attributeName="opacity" values="0.9;0.1;0.9" dur="3s" repeatCount="indefinite"/>
     </text>
 
-    <!-- Watermark -->
-    <text x="822" y="406" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="10" fill="#64748b">pixel studio</text>
   </g>
 </svg>'''
 
@@ -671,3 +680,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
