@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 412 152" width="100%">
+  <rect x="1" y="1" width="410" height="150" rx="12" fill="#0d1117" stroke="#21262d" stroke-width="1.5"/>
+  <rect x="20" y="22" width="78" height="78" rx="10" fill="#111d2e"/>
+  <rect x="34" y="46" width="9" height="9" fill="#2563eb"/><rect x="74" y="46" width="9" height="9" fill="#2563eb"/><rect x="44" y="46" width="9" height="9" fill="#3b82f6"/><rect x="64" y="46" width="9" height="9" fill="#3b82f6"/><rect x="44" y="56" width="9" height="9" fill="#2563eb"/><rect x="64" y="56" width="9" height="9" fill="#2563eb"/><rect x="54" y="56" width="9" height="9" fill="#3b82f6"/><rect x="34" y="66" width="9" height="9" fill="#2563eb"/><rect x="74" y="66" width="9" height="9" fill="#2563eb"/><rect x="34" y="76" width="9" height="9" fill="#3b82f6"/><rect x="74" y="76" width="9" height="9" fill="#3b82f6"/><rect x="44" y="76" width="9" height="9" fill="#2563eb"/><rect x="64" y="76" width="9" height="9" fill="#2563eb"/><rect x="54" y="76" width="9" height="9" fill="#3b82f6"/>
+  <text x="116" y="42" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#f0f6fc">Project-Sasha</text>
+  <text x="116" y="66" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#8b949e">High-performance systems &amp; AI</text>
+  <text x="116" y="84" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12.5" fill="#8b949e">engineering built in Rust.</text>
+
+  <path d="M120,121h2v2h4v2h-2v2h1v3h-2v-1h-2v1h-2v-3h1v-2h-2v-2h4z" fill="#3fb950"/>
+  <path d="M137.6,119.0h1.8v1.8h-1.8zM135.8,120.8h1.8v1.8h-1.8zM137.6,120.8h1.8v1.8h-1.8zM137.6,122.6h1.8v1.8h-1.8zM137.6,124.4h1.8v1.8h-1.8zM137.6,126.2h1.8v1.8h-1.8zM137.6,128.0h1.8v1.8h-1.8zM135.8,129.8h1.8v1.8h-1.8zM137.6,129.8h1.8v1.8h-1.8zM139.4,129.8h1.8v1.8h-1.8z" fill="#3fb950"/>
+
+  <rect x="288" y="118" width="18" height="15" rx="2" fill="#dea584"/>
+  <text x="297" y="129" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9" font-weight="700" fill="#0d1117">RS</text>
+  <text x="313" y="130" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12" fill="#8b949e">Rust</text>
+</svg>
